@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHome Pro - Bharat AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #00b4d8;
+            --safe: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --info: #2196f3;
+            --dark: #0f3460;
+            --light: #e6f1ff;
+            --text: #ccd6f6;
+            --highlight: #8892b0;
+            --music: #ff6b6b;
+            --game: #9c27b0;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary) 100%);
+            min-height: 100vh;
+            color: var(--text);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 100%;
+            min-height: 95vh;
+            background: var(--primary);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--secondary);
+            position: relative;
+        }
+
+        .vgs-badge {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: rgba(0, 180, 216, 0.1);
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            color: var(--accent);
+            z-index: 100;
+            border: 1px solid rgba(0, 180, 216, 0.2);
+        }
+
+        .header {
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+            color: var(--text);
+            padding: 15px;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid var(--secondary);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            font-size: 2em;
+            color: var(--accent);
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+        }
+
+        .header p {
+            font-size: 0.9em;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .status-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 5px;
+            border-radius: 8px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-item i {
+            font-size: 14px;
+        }
+
+        .status-item.active {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: var(--safe);
+        }
+
+        .status-item.warning {
+            background: rgba(255, 152, 0, 0.2);
+            border-color: var(--warning);
+        }
+
+        .status-item.danger {
+            background: rgba(244, 67, 54, 0.2);
+            border-color: var(--danger);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            background: var(--secondary);
+            padding: 10px;
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+            overflow-x: auto;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav-btn {
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text);
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            font-weight: 500;
+            min-width: 80px;
+            font-size: 12px;
+        }
+
+        .nav-btn i {
+            font-size: 16px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--accent);
+            color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        .content-area {
+            background: var(--primary);
+            overflow-y: auto;
+            padding: 15px;
+            color: var(--text);
+            flex: 1;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            border-color: rgba(0, 180, 216, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--info);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+
+        .card-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 8px 0;
+            color: var(--accent);
+        }
+
+        .control-btn {
+            padding: 8px 15px;
+            background: var(--info);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            margin: 3px;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .control-btn.on {
+            background: var(--safe);
+        }
+
+        .control-btn.off {
+            background: var(--danger);
+        }
+
+        .emergency-panel {
+            background: linear-gradient(135deg, var(--danger), #d32f2f);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .emergency-btn {
+            padding: 12px 20px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            color: var(--danger);
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .emergency-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Security Screen */
+        .sensor-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--secondary);
+            border-radius: 8px;
+            margin: 8px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--safe);
+        }
+
+        .status-indicator.warning {
+            background: var(--warning);
+        }
+
+        .status-indicator.danger {
+            background: var(--danger);
+        }
+
+        /* AI Assistant Styles */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            background: var(--secondary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 50vh;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 8px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .ai-message {
+            justify-content: flex-start;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 8px;
+            flex-shrink: 0;
+        }
+
+        .user-message .message-avatar {
+            background: var(--info);
+            color: white;
+            order: 2;
+        }
+
+        .ai-message .message-avatar {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            line-height: 1.4;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+            font-size: 14px;
+        }
+
+        .user-message .message-content {
+            background: var(--info);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message .message-content {
+            background: var(--secondary);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-actions {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .message-action {
+            background: rgba(0, 0, 0, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 10px;
+            transition: all 0.3s;
+        }
+
+        .message-action:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .chat-input-container {
+            padding: 12px;
+            background: var(--secondary);
+            border-radius: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 10px 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: var(--primary);
+            color: var(--text);
+        }
+
+        #messageInput:focus {
+            border-color: var(--accent);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-button {
+            padding: 10px;
+            background: var(--primary);
+            color: var(--accent);
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .action-button:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        #sendButton {
+            padding: 10px 20px;
+            background: linear-gradient(to right, var(--accent), #0096c7);
+            color: var(--primary);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #sendButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.4);
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            overflow-x: auto;
+            background: var(--secondary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .suggestion-chip {
+            padding: 8px 15px;
+            background: var(--primary);
+            border-radius: 18px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .suggestion-chip:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            background: var(--secondary);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Voice Control Styles */
+        .voice-section {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .voice-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--info);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            margin: 8px;
+            transition: all 0.3s;
+        }
+
+        .voice-btn.listening {
+            background: var(--accent);
+        }
+
+        .voice-commands {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .voice-command {
+            background: var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+        }
+
+        .voice-command:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.3);
+        }
+
+        /* Music Player Styles */
+        .music-player {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .music-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .music-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--music);
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .playlist {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .song-item {
+            background: var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .song-item:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .song-item.playing {
+            background: var(--music);
+            color: white;
+        }
+
+        /* Game Styles */
+        .game-container {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-card {
+            background: var(--primary);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .game-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border-color: var(--game);
+        }
+
+        .game-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--game);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            margin: 0 auto 10px;
+        }
+
+        .game-btn {
+            padding: 10px 15px;
+            background: var(--game);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .game-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(156, 39, 176, 0.4);
+        }
+
+        /* Information Styles */
+        .info-container {
+            background: var(--secondary);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-card {
+            background: var(--primary);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border-color: var(--info);
+        }
+
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--info);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            margin: 0 auto 10px;
+        }
+
+        .info-btn {
+            padding: 10px 15px;
+            background: var(--info);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .info-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Game-specific styles */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin: 15px auto;
+            max-width: 200px;
+        }
+
+        .game-cell {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .game-cell:hover {
+            background: rgba(0, 180, 216, 0.2);
+        }
+
+        .game-status {
+            text-align: center;
+            margin: 10px 0;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .quiz-option {
+            background: var(--primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-option:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .quiz-option.correct {
+            background: var(--safe);
+            color: white;
+        }
+
+        .quiz-option.incorrect {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 750px;
+            }
+            
+            .main-content {
+                flex-direction: row;
+            }
+            
+            .sidebar {
+                flex-direction: column;
+                width: 200px;
+                overflow-y: auto;
+                border-right: 1px solid rgba(255, 255, 255, 0.1);
+                border-bottom: none;
+            }
+            
+            .nav-btn {
+                flex-direction: row;
+                justify-content: flex-start;
+                text-align: left;
+                min-width: auto;
+                font-size: 14px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            
+            .message-content {
+                max-width: 70%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="vgs-badge">Made by VGS - Vihan Gaming Studio</div>
+        
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo"><i class="fas fa-robot"></i></div>
+                <div>
+                    <h1>SmartHome Pro</h1>
+                    <p>Bharat AI Assistant</p>
+                </div>
+            </div>
+            <div class="status-grid">
+                <div class="status-item active" id="systemStatus">
+                    <i class="fas fa-circle"></i>
+                    <span>System Online</span>
+                </div>
+                <div class="status-item" id="securityStatus">
+                    <i class="fas fa-lock"></i>
+                    <span>Security Armed</span>
+                </div>
+                <div class="status-item" id="voiceStatus">
+                    <i class="fas fa-microphone"></i>
+                    <span>Voice Ready</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar Navigation -->
+            <div class="sidebar">
+                <button class="nav-btn active" data-screen="dashboard">
+                    <i class="fas fa-th-large"></i>
+                    Dashboard
+                </button>
+                <button class="nav-btn" data-screen="security">
+                    <i class="fas fa-lock"></i>
+                    Security
+                </button>
+                <button class="nav-btn" data-screen="appliances">
+                    <i class="fas fa-plug"></i>
+                    Appliances
+                </button>
+                <button class="nav-btn" data-screen="assistant">
+                    <i class="fas fa-robot"></i>
+                    Bharat AI
+                </button>
+                <button class="nav-btn" data-screen="games">
+                    <i class="fas fa-gamepad"></i>
+                    Games
+                </button>
+                <button class="nav-btn" data-screen="information">
+                    <i class="fas fa-info-circle"></i>
+                    Information
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Screen -->
+                <div class="screen active" id="dashboard">
+                    <h2>Home Dashboard</h2>
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Security Status</h3>
+                                <div class="card-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                            </div>
+                            <div class="card-value" id="securityValue">ARMED</div>
+                            <p>All systems secured</p>
+                            <button class="control-btn" onclick="toggleSecurity()">Toggle Security</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Temperature</h3>
+                                <div class="card-icon">
+                                    <i class="fas fa-thermometer-half"></i>
+                                </div>
+                            </div>
+                            <div class="card-value" id="tempValue">72°F</div>
+                            <p>Optimal indoor climate</p>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Lights</h3>
+                                <div class="card-icon">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                            </div>
+                            <div class="card-value" id="lightsValue">OFF</div>
+                            <p>Living room lights</p>
+                            <button class="control-btn on" onclick="controlLights(true)">ON</button>
+                            <button class="control-btn off" onclick="controlLights(false)">OFF</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Appliances</h3>
+                                <div class="card-icon">
+                                    <i class="fas fa-plug"></i>
+                                </div>
+                            </div>
+                            <div class="card-value" id="appliancesValue">2/3 ON</div>
+                            <p>Connected devices</p>
+                            <button class="control-btn on" onclick="controlAll(true)">ALL ON</button>
+                            <button class="control-btn off" onclick="controlAll(false)">ALL OFF</button>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Panel -->
+                    <div class="emergency-panel">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Emergency Protocol</h3>
+                        <p>Activate in case of emergency</p>
+                        <button class="emergency-btn" onclick="activateEmergency()">
+                            <i class="fas fa-bell"></i>
+                            ACTIVATE EMERGENCY
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Security Screen -->
+                <div class="screen" id="security">
+                    <h2>Security Monitoring</h2>
+                    <div class="card">
+                        <h3>Sensor Status</h3>
+                        <div class="sensor-status">
+                            <span>Front Door</span>
+                            <div class="status-indicator" id="doorStatus"></div>
+                        </div>
+                        <div class="sensor-status">
+                            <span>Motion Sensors</span>
+                            <div class="status-indicator" id="motionStatus"></div>
+                        </div>
+                        <div class="sensor-status">
+                            <span>Windows</span>
+                            <div class="status-indicator" id="windowStatus"></div>
+                        </div>
+                        <div class="sensor-status">
+                            <span>Cameras</span>
+                            <div class="status-indicator" id="cameraStatus"></div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <h3>Security Controls</h3>
+                        <button class="control-btn on" onclick="armSystem(true)">ARM SYSTEM</button>
+                        <button class="control-btn off" onclick="armSystem(false)">DISARM SYSTEM</button>
+                        <button class="control-btn" onclick="testAlarm()">TEST ALARM</button>
+                    </div>
+                </div>
+
+                <!-- Appliances Screen -->
+                <div class="screen" id="appliances">
+                    <h2>Appliance Control</h2>
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Lights</h3>
+                                <div class="card-icon" style="background: var(--warning);">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                            </div>
+                            <div class="card-value" id="applianceLights">OFF</div>
+                            <button class="control-btn on" onclick="controlLights(true)">TURN ON</button>
+                            <button class="control-btn off" onclick="controlLights(false)">TURN OFF</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Fan</h3>
+                                <div class="card-icon" style="background: var(--info);">
+                                    <i class="fas fa-wind"></i>
+                                </div>
+                            </div>
+                            <div class="card-value" id="applianceFan">OFF</div>
+                            <button class="control-btn on" onclick="controlFan(true)">TURN ON</button>
+                            <button class="control-btn off" onclick="controlFan(false)">TURN OFF</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>TV</h3>
+                                <div class="card-icon" style="background: var(--safe);">
+                                    <i class="fas fa-tv"></i>
+                                </div>
+                            </div>
+                            <div class="card-value" id="applianceTV">OFF</div>
+                            <button class="control-btn on" onclick="controlTV(true)">TURN ON</button>
+                            <button class="control-btn off" onclick="controlTV(false)">TURN OFF</button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px; text-align: center;">
+                        <h3>Quick Controls</h3>
+                        <button class="control-btn on" onclick="controlAll(true)">ALL APPLIANCES ON</button>
+                        <button class="control-btn off" onclick="controlAll(false)">ALL APPLIANCES OFF</button>
+                    </div>
+                </div>
+
+                <!-- Bharat AI Screen -->
+                <div class="screen" id="assistant">
+                    <h2>Bharat AI Assistant</h2>
+                    <div class="chat-container">
+                        <div class="suggestions">
+                            <div class="suggestion-chip">Open YouTube</div>
+                            <div class="suggestion-chip">Search Google for AI</div>
+                            <div class="suggestion-chip">Play montagem rugada</div>
+                            <div class="suggestion-chip">Control living room lights</div>
+                            <div class="suggestion-chip">What's the temperature?</div>
+                            <div class="suggestion-chip">Play Tic Tac Toe</div>
+                            <div class="suggestion-chip">Tell me a joke</div>
+                        </div>
+                        
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message ai-message">
+                                <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                                <div class="message-content">
+                                    <div class="message-actions">
+                                        <button class="message-action" title="Read Aloud" onclick="readAloud(this.parentElement.parentElement)">
+                                            <i class="fas fa-volume-up"></i>
+                                        </button>
+                                    </div>
+                                    <p>Namaste! 🙏 I'm <strong>Bharat AI</strong>, your intelligent assistant!</p>
+                                    <p>I can help you:</p>
+                                    <p>• Control home devices (lights, fan, TV)</p>
+                                    <p>• Open websites in new tabs (YouTube, Google, etc.)</p>
+                                    <p>• Search and play music on YouTube</p>
+                                    <p>• Play games (Tic Tac Toe, Quiz, etc.)</p>
+                                    <p>• Provide information and tell jokes</p>
+                                    <p>Just tell me what you want to do!</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input-container">
+                            <input type="text" id="messageInput" placeholder="Ask me to open websites, control devices, play games...">
+                            <div class="input-actions">
+                                <button class="action-button" id="voiceInputBtn" title="Voice Input">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                                <button class="action-button" id="calcBtn" title="Calculator">
+                                    <i class="fas fa-calculator"></i>
+                                </button>
+                            </div>
+                            <button id="sendButton">
+                                <i class="fas fa-paper-plane"></i>
+                                <span>Send</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Games Screen -->
+                <div class="screen" id="games">
+                    <h2>Games & Entertainment</h2>
+                    <div class="game-container">
+                        <h3>Available Games</h3>
+                        <p>Ask Bharat AI to play these games or click to play directly!</p>
+                        
+                        <div class="game-card">
+                            <div class="game-icon">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <h4>Tic Tac Toe</h4>
+                            <p>Classic X and O game. Play against the AI!</p>
+                            <button class="game-btn" onclick="startTicTacToe()">Play Tic Tac Toe</button>
+                        </div>
+                        
+                        <div class="game-card">
+                            <div class="game-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h4>Quiz Game</h4>
+                            <p>Test your knowledge with fun trivia questions!</p>
+                            <button class="game-btn" onclick="startQuiz()">Start Quiz</button>
+                        </div>
+                        
+                        <div class="game-card">
+                            <div class="game-icon">
+                                <i class="fas fa-dice"></i>
+                            </div>
+                            <h4>Number Guessing</h4>
+                            <p>Try to guess the number between 1-100!</p>
+                            <button class="game-btn" onclick="startNumberGuess()">Play Number Game</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Information Screen -->
+                <div class="screen" id="information">
+                    <h2>Information & Utilities</h2>
+                    <div class="info-container">
+                        <h3>Quick Information</h3>
+                        <p>Ask Bharat AI for information or click the buttons below!</p>
+                        
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <i class="fas fa-cloud-sun"></i>
+                            </div>
+                            <h4>Weather Information</h4>
+                            <p>Get current weather and forecasts</p>
+                            <button class="info-btn" onclick="getWeatherInfo()">Get Weather</button>
+                        </div>
+                        
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <i class="fas fa-newspaper"></i>
+                            </div>
+                            <h4>News Headlines</h4>
+                            <p>Latest news from around the world</p>
+                            <button class="info-btn" onclick="getNewsHeadlines()">Get News</button>
+                        </div>
+                        
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <i class="fas fa-joke"></i>
+                            </div>
+                            <h4>Jokes & Fun Facts</h4>
+                            <p>Lighten up your day with humor</p>
+                            <button class="info-btn" onclick="tellJoke()">Tell Me a Joke</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // System State
+        const systemState = {
+            securityArmed: true,
+            lightsOn: false,
+            fanOn: false,
+            tvOn: false,
+            temperature: 72,
+            motionDetected: false,
+            doorOpen: false,
+            windowsClosed: true,
+            camerasActive: true
+        };
+
+        // Game States
+        const gameState = {
+            ticTacToe: {
+                board: ['', '', '', '', '', '', '', '', ''],
+                currentPlayer: 'X',
+                gameActive: false
+            },
+            quiz: {
+                currentQuestion: 0,
+                score: 0,
+                questions: [
+                    {
+                        question: "What is the capital of India?",
+                        options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"],
+                        answer: 1
+                    },
+                    {
+                        question: "Which planet is known as the Red Planet?",
+                        options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                        answer: 1
+                    },
+                    {
+                        question: "What is the largest mammal in the world?",
+                        options: ["Elephant", "Blue Whale", "Giraffe", "Polar Bear"],
+                        answer: 1
+                    }
+                ]
+            },
+            numberGuess: {
+                targetNumber: 0,
+                attempts: 0,
+                gameActive: false
+            }
+        };
+
+        // Information Data
+        const infoData = {
+            jokes: [
+                "Why don't scientists trust atoms? Because they make up everything!",
+                "Why did the scarecrow win an award? Because he was outstanding in his field!",
+                "Why don't eggs tell jokes? They'd crack each other up!",
+                "What do you call a fake noodle? An impasta!",
+                "Why did the math book look so sad? Because it had too many problems!"
+            ],
+            funFacts: [
+                "Honey never spoils. Archaeologists have found pots of honey in ancient Egyptian tombs that are over 3,000 years old and still perfectly good to eat.",
+                "Octopuses have three hearts. Two pump blood through the gills, while the third pumps it through the rest of the body.",
+                "The shortest war in history was between Britain and Zanzibar in 1896. Zanzibar surrendered after 38 minutes.",
+                "A day on Venus is longer than a year on Venus. It takes Venus 243 Earth days to rotate once on its axis, but only 225 Earth days to orbit the Sun.",
+                "Bananas are berries, but strawberries aren't."
+            ]
+        };
+
+        // Voice Recognition
+        let recognition = null;
+        let isListening = false;
+        let speechSynthesis = window.speechSynthesis;
+
+        // Initialize the application
+        function initializeApp() {
+            updateDashboard();
+            setupVoiceRecognition();
+            setupAIAssistant();
+            simulateSensorData();
+            setupNavigation();
+        }
+
+        // Navigation
+        function setupNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+                    
+                    button.classList.add('active');
+                    const screenId = button.getAttribute('data-screen');
+                    document.getElementById(screenId).classList.add('active');
+                });
+            });
+        }
+
+        // Dashboard Updates
+        function updateDashboard() {
+            document.getElementById('securityValue').textContent = systemState.securityArmed ? 'ARMED' : 'DISARMED';
+            document.getElementById('tempValue').textContent = systemState.temperature + '°F';
+            document.getElementById('lightsValue').textContent = systemState.lightsOn ? 'ON' : 'OFF';
+            
+            const activeAppliances = [systemState.lightsOn, systemState.fanOn, systemState.tvOn].filter(Boolean).length;
+            document.getElementById('appliancesValue').textContent = activeAppliances + '/3 ON';
+            
+            // Update appliance screens
+            document.getElementById('applianceLights').textContent = systemState.lightsOn ? 'ON' : 'OFF';
+            document.getElementById('applianceFan').textContent = systemState.fanOn ? 'ON' : 'OFF';
+            document.getElementById('applianceTV').textContent = systemState.tvOn ? 'ON' : 'OFF';
+            
+            // Update security status
+            document.getElementById('securityStatus').className = systemState.securityArmed ? 
+                'status-item active' : 'status-item warning';
+        }
+
+        // Security Functions
+        function toggleSecurity() {
+            systemState.securityArmed = !systemState.securityArmed;
+            showNotification(`Security System ${systemState.securityArmed ? 'ARMED' : 'DISARMED'}`);
+            updateDashboard();
+        }
+
+        function armSystem(arm) {
+            systemState.securityArmed = arm;
+            showNotification(`Security System ${arm ? 'ARMED' : 'DISARMED'}`);
+            updateDashboard();
+        }
+
+        function testAlarm() {
+            showNotification('ALARM TEST ACTIVATED', 'warning');
+        }
+
+        // Emergency Function
+        function activateEmergency() {
+            showNotification('EMERGENCY PROTOCOL ACTIVATED!', 'danger');
+            controlAll(true);
+        }
+
+        // Appliance Control
+        function controlLights(on) {
+            systemState.lightsOn = on;
+            showNotification(`Lights turned ${on ? 'ON' : 'OFF'}`);
+            updateDashboard();
+        }
+
+        function controlFan(on) {
+            systemState.fanOn = on;
+            showNotification(`Fan turned ${on ? 'ON' : 'OFF'}`);
+            updateDashboard();
+        }
+
+        function controlTV(on) {
+            systemState.tvOn = on;
+            showNotification(`TV turned ${on ? 'ON' : 'OFF'}`);
+            updateDashboard();
+        }
+
+        function controlAll(on) {
+            systemState.lightsOn = on;
+            systemState.fanOn = on;
+            systemState.tvOn = on;
+            showNotification(`All appliances turned ${on ? 'ON' : 'OFF'}`);
+            updateDashboard();
+        }
+
+        // Web Control Functions - OPEN IN NEW TAB
+        function openInNewTab(url) {
+            window.open(url, '_blank');
+            showNotification('Opening in new tab...');
+            return `I've opened it in a new tab for you!`;
+        }
+
+        function openYouTube() {
+            return openInNewTab('https://www.youtube.com');
+        }
+
+        function openGoogle() {
+            return openInNewTab('https://www.google.com');
+        }
+
+        function searchYouTube(query) {
+            const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+            return openInNewTab(searchUrl);
+        }
+
+        function searchGoogle(query) {
+            const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+            return openInNewTab(searchUrl);
+        }
+
+        function openWebsite(url, name) {
+            return openInNewTab(url);
+        }
+
+        // Game Functions
+        function startTicTacToe() {
+            // Navigate to AI assistant and send command
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.querySelector('[data-screen="assistant"]').classList.add('active');
+            document.getElementById('assistant').classList.add('active');
+            
+            document.getElementById('messageInput').value = "play tic tac toe";
+            sendAIMessage();
+        }
+
+        function startQuiz() {
+            // Navigate to AI assistant and send command
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.querySelector('[data-screen="assistant"]').classList.add('active');
+            document.getElementById('assistant').classList.add('active');
+            
+            document.getElementById('messageInput').value = "start quiz";
+            sendAIMessage();
+        }
+
+        function startNumberGuess() {
+            // Navigate to AI assistant and send command
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.querySelector('[data-screen="assistant"]').classList.add('active');
+            document.getElementById('assistant').classList.add('active');
+            
+            document.getElementById('messageInput').value = "play number guessing game";
+            sendAIMessage();
+        }
+
+        // Information Functions
+        function getWeatherInfo() {
+            // Navigate to AI assistant and send command
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.querySelector('[data-screen="assistant"]').classList.add('active');
+            document.getElementById('assistant').classList.add('active');
+            
+            document.getElementById('messageInput').value = "what's the weather like";
+            sendAIMessage();
+        }
+
+        function getNewsHeadlines() {
+            // Navigate to AI assistant and send command
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.querySelector('[data-screen="assistant"]').classList.add('active');
+            document.getElementById('assistant').classList.add('active');
+            
+            document.getElementById('messageInput').value = "get news headlines";
+            sendAIMessage();
+        }
+
+        function tellJoke() {
+            // Navigate to AI assistant and send command
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.querySelector('[data-screen="assistant"]').classList.add('active');
+            document.getElementById('assistant').classList.add('active');
+            
+            document.getElementById('messageInput').value = "tell me a joke";
+            sendAIMessage();
+        }
+
+        // Smart Search: Direct website opening for specific queries
+        function smartSearch(query, platform) {
+            const lowerQuery = query.toLowerCase();
+            
+            // Website mappings for direct opening
+            const websiteMappings = {
+                'rockstar games': 'https://www.rockstargames.com',
+                'facebook': 'https://www.facebook.com',
+                'instagram': 'https://www.instagram.com',
+                'twitter': 'https://www.twitter.com',
+                'netflix': 'https://www.netflix.com',
+                'amazon': 'https://www.amazon.com',
+                'wikipedia': 'https://www.wikipedia.org',
+                'github': 'https://www.github.com',
+                'linkedin': 'https://www.linkedin.com',
+                'reddit': 'https://www.reddit.com',
+                'spotify': 'https://www.spotify.com',
+                'discord': 'https://www.discord.com',
+                'whatsapp': 'https://web.whatsapp.com',
+                'gmail': 'https://mail.google.com',
+                'yahoo': 'https://www.yahoo.com',
+                'bing': 'https://www.bing.com',
+                'duckduckgo': 'https://duckduckgo.com',
+                'stackoverflow': 'https://stackoverflow.com',
+                'microsoft': 'https://www.microsoft.com',
+                'apple': 'https://www.apple.com',
+                'google': 'https://www.google.com',
+                'youtube': 'https://www.youtube.com'
+            };
+            
+            // Check if the query matches any website
+            for (const [site, url] of Object.entries(websiteMappings)) {
+                if (lowerQuery.includes(site)) {
+                    return {
+                        action: 'open_website',
+                        url: url,
+                        name: site.charAt(0).toUpperCase() + site.slice(1)
+                    };
+                }
+            }
+            
+            // If no direct match, perform a search
+            return {
+                action: 'search',
+                url: platform === 'youtube' ? 
+                    `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}` :
+                    `https://www.google.com/search?q=${encodeURIComponent(query)}`
+            };
+        }
+
+        // Read Aloud Functionality
+        function readAloud(messageElement) {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+                return;
+            }
+            
+            const text = messageElement.innerText.replace('Read Aloud', '').trim();
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Set voice properties
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            utterance.volume = 0.8;
+            
+            // Find a suitable voice
+            const voices = speechSynthesis.getVoices();
+            const englishVoice = voices.find(voice => 
+                voice.lang.includes('en') && voice.name.includes('Female')
+            ) || voices.find(voice => voice.lang.includes('en'));
+            
+            if (englishVoice) {
+                utterance.voice = englishVoice;
+            }
+            
+            speechSynthesis.speak(utterance);
+            
+            // Visual feedback
+            const button = messageElement.querySelector('.message-action');
+            button.innerHTML = '<i class="fas fa-stop"></i>';
+            button.style.background = 'var(--danger)';
+            
+            utterance.onend = () => {
+                button.innerHTML = '<i class="fas fa-volume-up"></i>';
+                button.style.background = '';
+            };
+        }
+
+        // AI Assistant Functions
+        function setupAIAssistant() {
+            const sendButton = document.getElementById('sendButton');
+            const messageInput = document.getElementById('messageInput');
+            const suggestionChips = document.querySelectorAll('.suggestion-chip');
+            const voiceInputBtn = document.getElementById('voiceInputBtn');
+            const calcBtn = document.getElementById('calcBtn');
+
+            sendButton.addEventListener('click', sendAIMessage);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendAIMessage();
+            });
+
+            suggestionChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    messageInput.value = chip.textContent;
+                    sendAIMessage();
+                });
+            });
+
+            voiceInputBtn.addEventListener('click', toggleAIVoiceRecognition);
+            calcBtn.addEventListener('click', showCalculator);
+        }
+
+        function sendAIMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            addAIMessage(message, 'user');
+            messageInput.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Process the message
+            setTimeout(() => {
+                removeTypingIndicator();
+                const response = processAIMessage(message);
+                addAIMessage(response, 'ai');
+            }, 1000);
+        }
+
+        function processAIMessage(message) {
+            const lowerMessage = message.toLowerCase();
+
+            // Check if a Tic Tac Toe move (1-9) during game
+            if (gameState.ticTacToe.gameActive && /^[1-9]$/.test(lowerMessage)) {
+                return processTicTacToeMove(lowerMessage);
+            }
+
+            // Check if answering quiz (1-4)
+            if (gameState.quiz.questions && gameState.quiz.currentQuestion < gameState.quiz.questions.length) {
+                if (/^[1-4]$/.test(lowerMessage)) {
+                    return processQuizAnswer(lowerMessage);
+                }
+            }
+
+            // Check if number guessing input
+            if (gameState.numberGuess.gameActive && /^\d+$/.test(lowerMessage)) {
+                return processNumberGuess(lowerMessage);
+            }
+
+            // Device Control Commands
+            if (lowerMessage.includes('light')) {
+                if (lowerMessage.includes('on') || lowerMessage.includes('turn on')) {
+                    controlLights(true);
+                    return "Turning lights ON for you! 💡";
+                } else if (lowerMessage.includes('off') || lowerMessage.includes('turn off')) {
+                    controlLights(false);
+                    return "Turning lights OFF for you!";
+                }
+            }
+
+            if (lowerMessage.includes('fan')) {
+                if (lowerMessage.includes('on')) {
+                    controlFan(true);
+                    return "Turning fan ON for you! 🌬️";
+                } else if (lowerMessage.includes('off')) {
+                    controlFan(false);
+                    return "Turning fan OFF for you!";
+                }
+            }
+
+            if (lowerMessage.includes('tv')) {
+                if (lowerMessage.includes('on')) {
+                    controlTV(true);
+                    return "Turning TV ON for you! 📺";
+                } else if (lowerMessage.includes('off')) {
+                    controlTV(false);
+                    return "Turning TV OFF for you!";
+                }
+            }
+
+            if (lowerMessage.includes('all on')) {
+                controlAll(true);
+                return "Turning ALL devices ON for you! 🏠";
+            }
+
+            if (lowerMessage.includes('all off')) {
+                controlAll(false);
+                return "Turning ALL devices OFF for you!";
+            }
+
+            // Game Commands
+            if (lowerMessage.includes('tic tac toe') || lowerMessage.includes('tictactoe')) {
+                return startTicTacToeGame();
+            }
+
+            if (lowerMessage.includes('quiz') || lowerMessage.includes('trivia')) {
+                return startQuizGame();
+            }
+
+            if (lowerMessage.includes('number') && lowerMessage.includes('guess')) {
+                return startNumberGuessingGame();
+            }
+
+            // Information Commands
+            if (lowerMessage.includes('weather')) {
+                return getWeatherResponse();
+            }
+
+            if (lowerMessage.includes('news') || lowerMessage.includes('headline')) {
+                return getNewsResponse();
+            }
+
+            if (lowerMessage.includes('joke') || lowerMessage.includes('funny')) {
+                return getJokeResponse();
+            }
+
+            if (lowerMessage.includes('fact') || lowerMessage.includes('interesting')) {
+                return getFunFactResponse();
+            }
+
+            // YouTube Commands
+            if (lowerMessage.includes('youtube')) {
+                if (lowerMessage.includes('open') || lowerMessage.includes('launch')) {
+                    return openYouTube();
+                } else if (lowerMessage.includes('search') || lowerMessage.includes('play')) {
+                    const query = extractSearchQuery(message, ['youtube', 'search', 'play']);
+                    const searchResult = smartSearch(query, 'youtube');
+                    
+                    if (searchResult.action === 'open_website') {
+                        return openWebsite(searchResult.url, searchResult.name);
+                    } else {
+                        return searchYouTube(query);
+                    }
+                }
+            }
+
+            // Google Search Commands
+            if (lowerMessage.includes('google') || lowerMessage.includes('search') || lowerMessage.includes('find')) {
+                if (lowerMessage.includes('open')) {
+                    return openGoogle();
+                } else {
+                    const query = extractSearchQuery(message, ['google', 'search', 'find']);
+                    const searchResult = smartSearch(query, 'google');
+                    
+                    if (searchResult.action === 'open_website') {
+                        return openWebsite(searchResult.url, searchResult.name);
+                    } else {
+                        return searchGoogle(query);
+                    }
+                }
+            }
+
+            // Music Search Commands
+            if (lowerMessage.includes('play') || lowerMessage.includes('music') || lowerMessage.includes('song')) {
+                const musicQuery = extractSearchQuery(message, ['play', 'music', 'song']);
+                if (musicQuery) {
+                    const searchResult = smartSearch(musicQuery, 'youtube');
+                    
+                    if (searchResult.action === 'open_website') {
+                        return openWebsite(searchResult.url, searchResult.name);
+                    } else {
+                        return searchYouTube(musicQuery);
+                    }
+                }
+            }
+
+            // Specific Song Requests
+            if (lowerMessage.includes('montagem') || lowerMessage.includes('rugada')) {
+                return searchYouTube('montagem rugada');
+            }
+            if (lowerMessage.includes('beeper funk')) {
+                return searchYouTube('beeper funk');
+            }
+            if (lowerMessage.includes('blue horrie zone')) {
+                return searchYouTube('blue horrie zone');
+            }
+            if (lowerMessage.includes('no batido')) {
+                return searchYouTube('no batido');
+            }
+
+            // Website Opening Commands
+            const websiteCommands = {
+                'wikipedia': { url: 'https://www.wikipedia.org', name: 'Wikipedia' },
+                'facebook': { url: 'https://www.facebook.com', name: 'Facebook' },
+                'instagram': { url: 'https://www.instagram.com', name: 'Instagram' },
+                'twitter': { url: 'https://www.twitter.com', name: 'Twitter' },
+                'amazon': { url: 'https://www.amazon.com', name: 'Amazon' },
+                'netflix': { url: 'https://www.netflix.com', name: 'Netflix' },
+                'whatsapp': { url: 'https://web.whatsapp.com', name: 'WhatsApp Web' },
+                'gmail': { url: 'https://mail.google.com', name: 'Gmail' }
+            };
+
+            for (const [site, info] of Object.entries(websiteCommands)) {
+                if (lowerMessage.includes(site)) {
+                    if (lowerMessage.includes('open')) {
+                        return openWebsite(info.url, info.name);
+                    }
+                }
+            }
+
+            // Calculations
+            if (isCalculation(message)) {
+                const result = performCalculation(message);
+                if (!result.error) {
+                    return `Calculation: ${result.expression} = ${result.result}`;
+                } else {
+                    return result.error;
+                }
+            }
+
+            // Status queries
+            if (lowerMessage.includes('temperature')) {
+                return `The current temperature is ${systemState.temperature}°F`;
+            }
+
+            if (lowerMessage.includes('security') || lowerMessage.includes('armed')) {
+                return `Security system is ${systemState.securityArmed ? 'ARMED' : 'DISARMED'}`;
+            }
+
+            // Help Command
+            if (lowerMessage.includes('help') || lowerMessage.includes('what can you do')) {
+                return `I can help you with:
+• Controlling home devices (lights, fan, TV)
+• Opening websites in new tabs (YouTube, Google, etc.)
+• Searching and playing music on YouTube
+• Playing games (Tic Tac Toe, Quiz, Number Guessing)
+• Providing information (weather, news, jokes, facts)
+• Performing calculations
+
+Try commands like:
+"turn on lights", "open youtube", "play tic tac toe", "tell me a joke"`;
+            }
+
+            // Default response for unknown commands
+            return `I can help you control devices, open websites, play games, or provide information! Try saying:
+• "Turn on the lights" 
+• "Open YouTube" 
+• "Play tic tac toe"
+• "Tell me a joke"
+• "What's the weather like?"`;
+        }
+
+        // Game Response Functions
+        function startTicTacToeGame() {
+            gameState.ticTacToe.gameActive = true;
+            gameState.ticTacToe.board = ['', '', '', '', '', '', '', '', ''];
+            gameState.ticTacToe.currentPlayer = 'X';
+            
+            let response = "Let's play Tic Tac Toe! You are X, I am O.\n\n";
+            response += "Current board:\n";
+            response += renderTicTacToeBoard();
+            response += "\n\nMake your move by typing a number from 1-9 (top-left is 1, bottom-right is 9).";
+            
+            return response;
+        }
+
+        function renderTicTacToeBoard() {
+            const board = gameState.ticTacToe.board;
+            let boardStr = "";
+            
+            for (let i = 0; i < 9; i += 3) {
+                boardStr += ` ${board[i] || (i+1)} | ${board[i+1] || (i+2)} | ${board[i+2] || (i+3)} `;
+                if (i < 6) boardStr += "\n-----------\n";
+            }
+            
+            return boardStr;
+        }
+
+        function processTicTacToeMove(position) {
+            if (!gameState.ticTacToe.gameActive) {
+                return "No active Tic Tac Toe game. Type 'play tic tac toe' to start a new game.";
+            }
+            
+            const index = parseInt(position) - 1;
+            
+            if (isNaN(index) || index < 0 || index > 8 || gameState.ticTacToe.board[index] !== '') {
+                return "Invalid move! Please choose an empty position (1-9).\n\nCurrent board:\n" + renderTicTacToeBoard();
+            }
+            
+            // Player's move
+            gameState.ticTacToe.board[index] = 'X';
+            
+            // Check if player won
+            if (checkTicTacToeWinner('X')) {
+                gameState.ticTacToe.gameActive = false;
+                return `Congratulations! You won! 🎉\n\nFinal board:\n${renderTicTacToeBoard()}\n\nType 'play tic tac toe' to play again.`;
+            }
+            
+            // Check for draw
+            if (!gameState.ticTacToe.board.includes('')) {
+                gameState.ticTacToe.gameActive = false;
+                return `It's a draw! 🤝\n\nFinal board:\n${renderTicTacToeBoard()}\n\nType 'play tic tac toe' to play again.`;
+            }
+            
+            // AI's move
+            const aiMove = getAITicTacToeMove();
+            gameState.ticTacToe.board[aiMove] = 'O';
+            
+            // Check if AI won
+            if (checkTicTacToeWinner('O')) {
+                gameState.ticTacToe.gameActive = false;
+                return `I win! Better luck next time! 😄\n\nFinal board:\n${renderTicTacToeBoard()}\n\nType 'play tic tac toe' to play again.`;
+            }
+            
+            // Check for draw after AI move
+            if (!gameState.ticTacToe.board.includes('')) {
+                gameState.ticTacToe.gameActive = false;
+                return `It's a draw! 🤝\n\nFinal board:\n${renderTicTacToeBoard()}\n\nType 'play tic tac toe' to play again.`;
+            }
+            
+            return `I placed my O at position ${aiMove + 1}.\n\nCurrent board:\n${renderTicTacToeBoard()}\n\nYour turn! Choose a position (1-9).`;
+        }
+
+        function getAITicTacToeMove() {
+            const board = gameState.ticTacToe.board;
+            const emptyIndices = board.map((cell, index) => cell === '' ? index : -1).filter(index => index !== -1);
+            
+            // Try to win
+            for (let i of emptyIndices) {
+                board[i] = 'O';
+                if (checkTicTacToeWinner('O')) {
+                    board[i] = '';
+                    return i;
+                }
+                board[i] = '';
+            }
+            
+            // Block player from winning
+            for (let i of emptyIndices) {
+                board[i] = 'X';
+                if (checkTicTacToeWinner('X')) {
+                    board[i] = '';
+                    return i;
+                }
+                board[i] = '';
+            }
+            
+            // Take center if available
+            if (board[4] === '') return 4;
+            
+            // Take a corner if available
+            const corners = [0, 2, 6, 8];
+            const availableCorners = corners.filter(i => board[i] === '');
+            if (availableCorners.length > 0) {
+                return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+            }
+            
+            // Take any available position
+            return emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        }
+
+        function checkTicTacToeWinner(player) {
+            const board = gameState.ticTacToe.board;
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                [0, 4, 8], [2, 4, 6] // diagonals
+            ];
+            
+            return winPatterns.some(pattern => 
+                pattern.every(index => board[index] === player)
+            );
+        }
+
+        function startQuizGame() {
+            gameState.quiz.currentQuestion = 0;
+            gameState.quiz.score = 0;
+            
+            return startNextQuizQuestion();
+        }
+
+        function startNextQuizQuestion() {
+            const quiz = gameState.quiz;
+            
+            if (quiz.currentQuestion >= quiz.questions.length) {
+                const scoreText = `Quiz completed! Your score: ${quiz.score}/${quiz.questions.length}`;
+                let feedback = "";
+                
+                if (quiz.score === quiz.questions.length) {
+                    feedback = "Perfect score! You're a genius! 🎉";
+                } else if (quiz.score >= quiz.questions.length / 2) {
+                    feedback = "Good job! You know your stuff! 👍";
+                } else {
+                    feedback = "Keep learning! You'll do better next time! 📚";
+                }
+                
+                return `${scoreText}\n\n${feedback}\n\nType 'play quiz' to try again.`;
+            }
+            
+            const question = quiz.questions[quiz.currentQuestion];
+            let response = `Question ${quiz.currentQuestion + 1}/${quiz.questions.length}: ${question.question}\n\n`;
+            
+            question.options.forEach((option, index) => {
+                response += `${index + 1}. ${option}\n`;
+            });
+            
+            response += "\nType the number of your answer (1-4).";
+            
+            return response;
+        }
+
+        function processQuizAnswer(answer) {
+            const quiz = gameState.quiz;
+            const question = quiz.questions[quiz.currentQuestion];
+            const answerIndex = parseInt(answer) - 1;
+            
+            if (isNaN(answerIndex) || answerIndex < 0 || answerIndex > 3) {
+                return "Please enter a valid answer (1-4).";
+            }
+            
+            let response = "";
+            
+            if (answerIndex === question.answer) {
+                quiz.score++;
+                response = "Correct! ✅\n\n";
+            } else {
+                response = `Incorrect! ❌ The correct answer is: ${question.options[question.answer]}\n\n`;
+            }
+            
+            quiz.currentQuestion++;
+            
+            if (quiz.currentQuestion < quiz.questions.length) {
+                response += startNextQuizQuestion();
+            } else {
+                const scoreText = `Quiz completed! Your score: ${quiz.score}/${quiz.questions.length}`;
+                let feedback = "";
+                
+                if (quiz.score === quiz.questions.length) {
+                    feedback = "Perfect score! You're a genius! 🎉";
+                } else if (quiz.score >= quiz.questions.length / 2) {
+                    feedback = "Good job! You know your stuff! 👍";
+                } else {
+                    feedback = "Keep learning! You'll do better next time! 📚";
+                }
+                
+                response += `${scoreText}\n\n${feedback}\n\nType 'play quiz' to try again.`;
+            }
+            
+            return response;
+        }
+
+        function startNumberGuessingGame() {
+            gameState.numberGuess.targetNumber = Math.floor(Math.random() * 100) + 1;
+            gameState.numberGuess.attempts = 0;
+            gameState.numberGuess.gameActive = true;
+            
+            return "I'm thinking of a number between 1 and 100. Try to guess it! Type your guess.";
+        }
+
+        function processNumberGuess(guess) {
+            if (!gameState.numberGuess.gameActive) {
+                return "No active number guessing game. Type 'play number guessing game' to start a new game.";
+            }
+            
+            const number = parseInt(guess);
+            
+            if (isNaN(number) || number < 1 || number > 100) {
+                return "Please enter a valid number between 1 and 100.";
+            }
+            
+            gameState.numberGuess.attempts++;
+            const target = gameState.numberGuess.targetNumber;
+            
+            if (number === target) {
+                gameState.numberGuess.gameActive = false;
+                return `Congratulations! You guessed the number ${target} in ${gameState.numberGuess.attempts} attempts! 🎉\n\nType 'play number guessing game' to play again.`;
+            } else if (number < target) {
+                return "Too low! Try a higher number.";
+            } else {
+                return "Too high! Try a lower number.";
+            }
+        }
+
+        // Information Response Functions
+        function getWeatherResponse() {
+            const weatherConditions = ["sunny", "cloudy", "rainy", "partly cloudy", "windy"];
+            const temperatures = [72, 68, 75, 70, 73, 69];
+            const randomCondition = weatherConditions[Math.floor(Math.random() * weatherConditions.length)];
+            const randomTemp = temperatures[Math.floor(Math.random() * temperatures.length)];
+            
+            return `The current weather is ${randomCondition} with a temperature of ${randomTemp}°F. The forecast for tomorrow is ${weatherConditions[Math.floor(Math.random() * weatherConditions.length)]} with a high of ${randomTemp + 2}°F.`;
+        }
+
+        function getNewsResponse() {
+            const newsItems = [
+                "Scientists discover new species of deep-sea fish with bioluminescent features.",
+                "Global tech summit announces breakthrough in quantum computing.",
+                "New study shows benefits of Mediterranean diet for heart health.",
+                "Space agency plans mission to study Jupiter's icy moons.",
+                "Renewable energy sources now account for over 30% of global electricity production."
+            ];
+            
+            let response = "Here are today's top news headlines:\n\n";
+            for (let i = 0; i < 3; i++) {
+                response += `• ${newsItems[Math.floor(Math.random() * newsItems.length)]}\n`;
+            }
+            response += "\nFor more details, visit your favorite news website!";
+            
+            return response;
+        }
+
+        function getJokeResponse() {
+            const randomJoke = infoData.jokes[Math.floor(Math.random() * infoData.jokes.length)];
+            return randomJoke;
+        }
+
+        function getFunFactResponse() {
+            const randomFact = infoData.funFacts[Math.floor(Math.random() * infoData.funFacts.length)];
+            return `Did you know? ${randomFact}`;
+        }
+
+        function extractSearchQuery(message, keywords) {
+            let query = message.toLowerCase();
+            keywords.forEach(keyword => {
+                query = query.replace(keyword, '');
+            });
+            return query.trim() || 'trending';
+        }
+
+        function isCalculation(message) {
+            const calcPatterns = [
+                /calculate|calc|compute|what is|how much is/i,
+                /[\d\+\-\*\/\(\)\.\%]/,
+                /percent|percentage|of|plus|minus|times|divided|multiplied/i
+            ];
+            return calcPatterns.some(pattern => pattern.test(message));
+        }
+
+        function performCalculation(message) {
+            try {
+                let expression = message.toLowerCase();
+                
+                // Handle percentage calculations
+                if (expression.includes('%') || expression.includes('percent')) {
+                    const percentMatch = expression.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of)?\s*(\d+(?:\.\d+)?)/i);
+                    if (percentMatch) {
+                        const percent = parseFloat(percentMatch[1]);
+                        const number = parseFloat(percentMatch[2]);
+                        const result = (percent / 100) * number;
+                        return {
+                            expression: `${percent}% of ${number}`,
+                            result: result
+                        };
+                    }
+                }
+                
+                // Handle basic arithmetic
+                expression = expression
+                    .replace(/calculate|calc|compute|what is|how much is/gi, '')
+                    .replace(/plus/gi, '+')
+                    .replace(/minus/gi, '-')
+                    .replace(/times|multiplied by/gi, '*')
+                    .replace(/divided by/gi, '/')
+                    .replace(/[^\d\+\-\*\/\(\)\.]/g, '')
+                    .trim();
+                
+                if (!/^[\d\+\-\*\/\(\)\.\s]+$/.test(expression)) {
+                    throw new Error('Invalid expression');
+                }
+                
+                const result = eval(expression);
+                return {
+                    expression: expression,
+                    result: result
+                };
+            } catch (error) {
+                return {
+                    error: "I couldn't calculate that. Please try a simpler expression."
+                };
+            }
+        }
+
+        function addAIMessage(content, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.innerHTML = sender === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            // Handle multiline content
+            const lines = content.split('\n');
+            lines.forEach((line, index) => {
+                const p = document.createElement('p');
+                p.textContent = line;
+                if (index === 0 && lines.length > 1) {
+                    p.style.marginTop = '0';
+                }
+                if (index === lines.length - 1 && lines.length > 1) {
+                    p.style.marginBottom = '0';
+                }
+                messageContent.appendChild(p);
+            });
+            
+            // Add read aloud button for AI messages
+            if (sender === 'ai') {
+                const messageActions = document.createElement('div');
+                messageActions.className = 'message-actions';
+                
+                const readAloudBtn = document.createElement('button');
+                readAloudBtn.className = 'message-action';
+                readAloudBtn.title = 'Read Aloud';
+                readAloudBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                readAloudBtn.onclick = () => readAloud(messageContent);
+                
+                messageActions.appendChild(readAloudBtn);
+                messageContent.appendChild(messageActions);
+            }
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(messageContent);
+            
+            document.getElementById('chatMessages').appendChild(messageDiv);
+            scrollChatToBottom();
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message';
+            typingDiv.id = 'typingIndicator';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.innerHTML = '<i class="fas fa-robot"></i>';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'typing-indicator';
+            
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'typing-dot';
+                typingIndicator.appendChild(dot);
+            }
+            
+            messageContent.appendChild(typingIndicator);
+            typingDiv.appendChild(avatar);
+            typingDiv.appendChild(messageContent);
+            
+            document.getElementById('chatMessages').appendChild(typingDiv);
+            scrollChatToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function scrollChatToBottom() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showCalculator() {
+            const expression = prompt("Enter a mathematical expression:");
+            if (expression) {
+                document.getElementById('messageInput').value = `Calculate: ${expression}`;
+                sendAIMessage();
+            }
+        }
+
+        // AI Voice Recognition
+        function toggleAIVoiceRecognition() {
+            if (!recognition) {
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+                document.getElementById('voiceInputBtn').classList.add('listening');
+                document.getElementById('messageInput').placeholder = "Listening... Speak now";
+            }
+        }
+
+        // Voice Recognition
+        function setupVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = () => {
+                    isListening = true;
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('messageInput').value = transcript;
+                    sendAIMessage();
+                };
+
+                recognition.onerror = () => {
+                    stopVoiceRecognition();
+                };
+
+                recognition.onend = () => {
+                    stopVoiceRecognition();
+                };
+            }
+        }
+
+        function toggleVoiceRecognition() {
+            if (!recognition) {
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function stopVoiceRecognition() {
+            isListening = false;
+            const btn = document.getElementById('voiceInputBtn');
+            if (btn) btn.classList.remove('listening');
+            document.getElementById('messageInput').placeholder = "Ask Bharat AI anything...";
+        }
+
+        function processVoiceCommand(command) {
+            showNotification(`Voice command: ${command}`);
+            
+            if (command.includes('LIGHTS ON')) {
+                controlLights(true);
+            } else if (command.includes('LIGHTS OFF')) {
+                controlLights(false);
+            } else if (command.includes('FAN ON')) {
+                controlFan(true);
+            } else if (command.includes('FAN OFF')) {
+                controlFan(false);
+            } else if (command.includes('TV ON')) {
+                controlTV(true);
+            } else if (command.includes('TV OFF')) {
+                controlTV(false);
+            } else if (command.includes('ALL ON')) {
+                controlAll(true);
+            } else if (command.includes('ALL OFF')) {
+                controlAll(false);
+            } else if (command.includes('YOUTUBE')) {
+                openYouTube();
+            } else if (command.includes('GOOGLE')) {
+                openGoogle();
+            } else if (command.includes('PLAY') || command.includes('MUSIC')) {
+                if (command.includes('MONTAGEM') || command.includes('RUGADA')) {
+                    searchYouTube('montagem rugada');
+                } else if (command.includes('BEEPER')) {
+                    searchYouTube('beeper funk');
+                } else {
+                    searchYouTube('music');
+                }
+            } else if (command.includes('JOKE')) {
+                document.getElementById('messageInput').value = "tell me a joke";
+                sendAIMessage();
+            } else if (command.includes('WEATHER')) {
+                document.getElementById('messageInput').value = "what's the weather like";
+                sendAIMessage();
+            } else if (command.includes('NEWS')) {
+                document.getElementById('messageInput').value = "get news headlines";
+                sendAIMessage();
+            } else if (command.includes('TIC TAC TOE')) {
+                document.getElementById('messageInput').value = "play tic tac toe";
+                sendAIMessage();
+            }
+            
+            stopVoiceRecognition();
+        }
+
+        function simulateVoiceCommand(command) {
+            processVoiceCommand(command);
+        }
+
+        // Sensor Simulation
+        function simulateSensorData() {
+            setInterval(() => {
+                // Random sensor updates
+                systemState.temperature = 70 + Math.floor(Math.random() * 6);
+                systemState.motionDetected = Math.random() > 0.8;
+                systemState.doorOpen = Math.random() > 0.9;
+                
+                // Update sensor indicators
+                document.getElementById('doorStatus').className = systemState.doorOpen ? 
+                    'status-indicator danger' : 'status-indicator';
+                document.getElementById('motionStatus').className = systemState.motionDetected ? 
+                    'status-indicator warning' : 'status-indicator';
+                document.getElementById('windowStatus').className = systemState.windowsClosed ? 
+                    'status-indicator' : 'status-indicator danger';
+                document.getElementById('cameraStatus').className = systemState.camerasActive ? 
+                    'status-indicator' : 'status-indicator danger';
+                
+                // Trigger alerts if security is armed
+                if (systemState.securityArmed) {
+                    if (systemState.motionDetected) {
+                        showNotification('Motion detected in living room!', 'warning');
+                    }
+                    if (systemState.doorOpen) {
+                        showNotification('Front door opened!', 'danger');
+                    }
+                }
+                
+                updateDashboard();
+            }, 5000);
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'danger' ? 'var(--danger)' : type === 'warning' ? 'var(--warning)' : 'var(--accent)'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add CSS for notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize the application when page loads
+        window.addEventListener('load', initializeApp);
+
+        /* ================================
+           === Bluetooth & WiFi Connectivity (ADDED) ===
+           ================================ */
+
+        // Change this to your ESP32 WiFi server IP
+        const WIFI_API_BASE = 'http://192.168.4.1';
+
+        // Nordic UART Service UUIDs (commonly used for ESP32 BLE UART examples)
+        const BLE_SERVICE_UUID  = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+        const BLE_TX_CHAR_UUID  = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // ESP32 receives
+        // const BLE_RX_CHAR_UUID  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // ESP32 sends (optional)
+
+        let btDevice = null;
+        let btServer = null;
+        let btTxCharacteristic = null;
+
+        async function connectBluetooth() {
+            try {
+                if (!navigator.bluetooth) {
+                    showNotification('Bluetooth not supported in this browser', 'warning');
+                    return;
+                }
+
+                btDevice = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: [BLE_SERVICE_UUID]
+                });
+
+                btServer = await btDevice.gatt.connect();
+                const service = await btServer.getPrimaryService(BLE_SERVICE_UUID);
+                btTxCharacteristic = await service.getCharacteristic(BLE_TX_CHAR_UUID);
+
+                showNotification('Bluetooth connected: ' + (btDevice.name || 'ESP32'));
+            } catch (err) {
+                console.error('BT error:', err);
+                showNotification('Bluetooth error: ' + err.message, 'danger');
+            }
+        }
+
+        async function sendBluetoothCommand(cmd) {
+            try {
+                if (!btTxCharacteristic) return; // Not connected, silently ignore
+                const data = new TextEncoder().encode(cmd + '\n');
+                await btTxCharacteristic.writeValue(data);
+            } catch (err) {
+                console.error('BT send error:', err);
+                showNotification('BT send error', 'warning');
+            }
+        }
+
+        async function sendWiFiCommand(path, params = {}) {
+            try {
+                const url = new URL(WIFI_API_BASE + path);
+                Object.entries(params).forEach(([k, v]) => url.searchParams.append(k, v));
+
+                await fetch(url.toString(), { method: 'GET' });
+                // Optional toast (comment if you don’t want it every time)
+                // showNotification('WiFi command sent');
+            } catch (err) {
+                console.error('WiFi error:', err);
+                showNotification('WiFi error', 'warning');
+            }
+        }
+
+        async function testWiFiConnection() {
+            showNotification('Testing WiFi connection…');
+            await sendWiFiCommand('/ping');
+        }
+
+        function extendControlsForConnectivity() {
+            // Wrap device control functions so they ALSO talk to ESP32
+
+            const originalControlLights = window.controlLights;
+            window.controlLights = function (on) {
+                originalControlLights(on);
+                const state = on ? 'on' : 'off';
+                sendBluetoothCommand('LIGHTS:' + state);
+                sendWiFiCommand('/lights', { state });
+            };
+
+            const originalControlFan = window.controlFan;
+            window.controlFan = function (on) {
+                originalControlFan(on);
+                const state = on ? 'on' : 'off';
+                sendBluetoothCommand('FAN:' + state);
+                sendWiFiCommand('/fan', { state });
+            };
+
+            const originalControlTV = window.controlTV;
+            window.controlTV = function (on) {
+                originalControlTV(on);
+                const state = on ? 'on' : 'off';
+                sendBluetoothCommand('TV:' + state);
+                sendWiFiCommand('/tv', { state });
+            };
+
+            const originalControlAll = window.controlAll;
+            window.controlAll = function (on) {
+                originalControlAll(on);
+                const state = on ? 'on' : 'off';
+                sendBluetoothCommand('ALL:' + state);
+                sendWiFiCommand('/all', { state });
+            };
+
+            const originalArmSystem = window.armSystem;
+            window.armSystem = function (arm) {
+                originalArmSystem(arm);
+                const state = arm ? 'arm' : 'disarm';
+                sendBluetoothCommand('SECURITY:' + state);
+                sendWiFiCommand('/security', { state });
+            };
+
+            const originalActivateEmergency = window.activateEmergency;
+            window.activateEmergency = function () {
+                originalActivateEmergency();
+                sendBluetoothCommand('EMERGENCY:ON');
+                sendWiFiCommand('/emergency', { state: 'on' });
+            };
+        }
+
+        function createConnectivityPanel() {
+            const container = document.querySelector('.container');
+            if (!container) return;
+
+            const panel = document.createElement('div');
+            panel.style.cssText = `
+                position: absolute;
+                bottom: 15px;
+                right: 15px;
+                display: flex;
+                gap: 8px;
+                z-index: 999;
+            `;
+
+            const btBtn = document.createElement('button');
+            btBtn.textContent = 'BT Connect';
+            btBtn.style.cssText = `
+                padding: 8px 12px;
+                border-radius: 20px;
+                border: none;
+                cursor: pointer;
+                font-size: 12px;
+                font-weight: 600;
+                background: #00b4d8;
+                color: #0f3460;
+            `;
+            btBtn.onclick = connectBluetooth;
+
+            const wifiBtn = document.createElement('button');
+            wifiBtn.textContent = 'WiFi Test';
+            wifiBtn.style.cssText = btBtn.style.cssText;
+            wifiBtn.onclick = testWiFiConnection;
+
+            panel.appendChild(btBtn);
+            panel.appendChild(wifiBtn);
+            container.appendChild(panel);
+        }
+
+        // Hook into existing initializeApp without changing its original code
+        const originalInitializeApp = window.initializeApp;
+        window.initializeApp = function () {
+            originalInitializeApp();
+            extendControlsForConnectivity();
+            createConnectivityPanel();
+        };
+    </script>
+</body>
+</html>
+ 
